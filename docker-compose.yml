@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000" # برای برنامه اصلی
+      - "8099:8099" # برای PeerJS (به جای 9000)
+    restart: always
+    environment:
+      - PEERJS_PORT=8099
