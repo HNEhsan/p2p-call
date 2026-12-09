@@ -1,0 +1,7 @@
+node_modules
+.env
+certs
+*.pem
+test
+public/app.css
+.git

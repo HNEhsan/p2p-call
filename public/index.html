@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="scheme-dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#020617">
+    <title>تماس تصویری و اشتراک صفحه</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/app.css">
+    <script src="/vendor/peerjs.min.js" defer></script>
+    <script src="/js/main.js" type="module"></script>
+</head>
+<body class="flex h-dvh flex-col overflow-hidden bg-slate-950 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] font-sans text-slate-100 antialiased">
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden">
+        <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+        <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></symbol>
+        <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+        <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2M15 10V5a3 3 0 0 0-6-1M5 11a7 7 0 0 0 11 6M19 11a7 7 0 0 1-1 3M12 18v4"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11 7L3 21l2-6a8 8 0 1 1 16-3Z"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 3 3 7 7-17ZM10 14l4-4"/></symbol>
+    </svg>
+
+    <header class="flex shrink-0 items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-2">
+            <span class="grid size-9 place-items-center rounded-xl bg-indigo-600"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-screen"/></svg></span>
+            <h1 class="font-bold">تماس و اشتراک صفحه</h1>
+        </div>
+        <p role="status" class="flex items-center gap-2 text-sm text-slate-300">
+            <span id="onlineDot" class="size-2 rounded-full bg-amber-400 data-online:bg-emerald-400"></span>
+            <span id="onlineText">در حال اتصال…</span>
+        </p>
+    </header>
+
+    <main class="flex min-h-0 flex-1 flex-col">
+        <div id="lobby" class="flex-1 overflow-y-auto px-4 pb-6">
+            <div class="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-4">
+                <section aria-labelledby="myTitle" class="rounded-3xl border border-slate-800 bg-slate-900 p-5 text-center">
+                    <h2 id="myTitle" class="text-sm text-slate-300">کد شما</h2>
+                    <p id="myId" dir="ltr" class="my-3 select-all font-mono text-5xl font-bold tracking-widest">······</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="copyBtn" type="button" disabled class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-copy"/></svg>کپی کد</button>
+                        <button id="shareLinkBtn" type="button" disabled class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-link"/></svg>لینک دعوت</button>
+                    </div>
+                </section>
+
+                <form id="callForm" novalidate class="flex flex-col gap-3 rounded-3xl border border-slate-800 bg-slate-900 p-5">
+                    <label for="codeInput" class="text-sm text-slate-300">کد طرف مقابل</label>
+                    <input id="codeInput" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="000000"
+                        class="min-h-12 min-w-0 rounded-2xl border border-slate-700 bg-slate-950 px-4 text-base placeholder:text-slate-400 focus:border-indigo-400 focus:outline-2 focus:outline-indigo-400 text-center font-mono text-2xl tracking-widest">
+                    <button id="callBtn" type="submit" disabled class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-indigo-600 hover:bg-indigo-500"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-phone"/></svg>تماس صوتی</button>
+                </form>
+
+                <p class="text-center text-sm leading-6 text-slate-400">کد یا لینک را بفرستید. بعد از وصل شدن می‌توانید دوربین را روشن کنید یا صفحه را به اشتراک بگذارید.</p>
+            </div>
+        </div>
+
+        <div id="call" hidden class="flex min-h-0 flex-1 flex-col lg:flex-row lg:gap-3 lg:px-3">
+            <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                <section aria-label="تماس" class="relative mx-3 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl bg-slate-900 lg:mx-0">
+                    <video id="remoteScreen" hidden autoplay playsinline aria-label="صفحه طرف مقابل" class="absolute inset-0 size-full bg-black object-contain"></video>
+                    <video id="remoteCamera" hidden autoplay muted playsinline aria-label="تصویر طرف مقابل" class="absolute inset-0 size-full bg-black object-contain data-mini:inset-auto data-mini:top-16 data-mini:end-2 data-mini:h-32 data-mini:w-24 data-mini:rounded-2xl data-mini:border data-mini:border-slate-600 data-mini:object-cover sm:data-mini:h-32 sm:data-mini:w-48"></video>
+                    <audio id="remoteAudio" autoplay></audio>
+
+                    <div id="person" class="group flex flex-col items-center gap-2 data-compact:absolute data-compact:z-10 data-compact:top-2 data-compact:start-2 data-compact:flex-row data-compact:rounded-full data-compact:bg-black/70 data-compact:py-1 data-compact:ps-1 data-compact:pe-3">
+                        <span id="avatar" class="grid size-28 place-items-center rounded-full bg-slate-800 ring-4 ring-transparent transition data-speaking:ring-emerald-400 group-data-compact:size-8 group-data-compact:ring-2"><svg class="size-1/2 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-user"/></svg></span>
+                        <p id="peerName" dir="ltr" class="font-mono text-2xl font-bold group-data-compact:text-sm"></p>
+                        <p id="status" dir="ltr" class="text-sm tabular-nums text-slate-300"></p>
+                        <span id="remoteMuted" hidden class="text-amber-300"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-mic-off"/></svg><span class="sr-only">طرف مقابل بی‌صداست</span></span>
+                    </div>
+
+                    <button id="askShare" type="button" hidden class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700 mt-6 data-corner:absolute data-corner:bottom-2 data-corner:end-2 data-corner:mt-0 data-corner:bg-black/70 data-corner:text-sm"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-screen"/></svg>درخواست دیدن صفحه</button>
+                    <button id="unblock" type="button" hidden class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-indigo-600 hover:bg-indigo-500 absolute z-10 top-16">برای پخش صدا لمس کنید</button>
+                    <button id="fullscreenBtn" type="button" hidden aria-label="تمام صفحه" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 absolute top-2 end-2 size-12 bg-black/70 px-0"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-expand"/></svg></button>
+
+                    <div class="absolute bottom-2 start-2 flex items-end gap-2">
+                        <div id="cameraTile" hidden class="relative w-24 overflow-hidden rounded-2xl border border-indigo-400 bg-black sm:w-48">
+                            <video id="localCamera" autoplay muted playsinline aria-label="تصویر شما" class="aspect-[3/4] w-full object-cover sm:aspect-video"></video>
+                            <button id="flipBtn" type="button" aria-label="تعویض دوربین" class="absolute bottom-1 start-1 grid size-11 cursor-pointer place-items-center rounded-full bg-black/70 focus-visible:outline-2 focus-visible:outline-indigo-400"><svg class="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-flip"/></svg></button>
+                        </div>
+                        <div id="screenTile" hidden class="relative w-24 overflow-hidden rounded-2xl border border-indigo-400 bg-black sm:w-48">
+                            <video id="localScreen" autoplay muted playsinline aria-label="پیش‌نمایش صفحه شما" class="aspect-video w-full object-contain"></video>
+                            <button id="stopShareBtn" type="button" class="min-h-11 w-full cursor-pointer bg-indigo-600 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">توقف اشتراک</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div role="toolbar" aria-label="کنترل تماس" class="flex shrink-0 justify-center gap-1 py-3 sm:gap-3">
+                    <div class="flex w-14 flex-col sm:w-16 items-center gap-1 text-xs text-slate-300"><button id="micBtn" type="button" aria-pressed="false" aria-label="قطع میکروفون" class="grid size-14 cursor-pointer place-items-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700 aria-pressed:bg-amber-400 aria-pressed:text-slate-950 aria-pressed:hover:bg-amber-300"><svg class="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use id="micIcon" href="#i-mic"/></svg></button><span id="micLabel" aria-hidden="true">میکروفون</span></div>
+                    <div class="flex w-14 flex-col sm:w-16 items-center gap-1 text-xs text-slate-300"><button id="cameraBtn" type="button" aria-pressed="false" aria-label="دوربین" class="grid size-14 cursor-pointer place-items-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700 aria-pressed:bg-indigo-600"><svg class="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-camera"/></svg></button><span id="cameraLabel" aria-hidden="true">دوربین</span></div>
+                    <div id="screenControl" class="flex w-14 flex-col sm:w-16 items-center gap-1 text-xs text-slate-300"><button id="screenBtn" type="button" aria-pressed="false" aria-label="اشتراک صفحه" class="grid size-14 cursor-pointer place-items-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700 aria-pressed:bg-indigo-600"><svg class="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-screen"/></svg></button><span id="screenLabel" aria-hidden="true">اشتراک</span></div>
+                    <div class="flex w-14 flex-col sm:w-16 items-center gap-1 text-xs text-slate-300"><button id="chatBtn" type="button" aria-expanded="false" aria-controls="chat" aria-label="گفتگو" class="grid size-14 cursor-pointer place-items-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700 relative aria-expanded:bg-indigo-600"><svg class="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-chat"/></svg><span id="unread" hidden class="absolute -top-1 -start-1 grid size-5 place-items-center rounded-full bg-rose-600 text-xs font-bold"></span></button><span aria-hidden="true">گفتگو</span></div>
+                    <div class="flex w-14 flex-col sm:w-16 items-center gap-1 text-xs text-slate-300"><button id="hangupBtn" type="button" aria-label="پایان تماس" class="grid size-14 cursor-pointer place-items-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-rose-600 hover:bg-rose-500"><svg class="size-6 rotate-[135deg] shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-phone"/></svg></button><span aria-hidden="true">پایان</span></div>
+                </div>
+            </div>
+
+            <aside id="chat" hidden aria-label="گفتگو" class="fixed inset-x-0 bottom-0 z-10 flex h-[70dvh] flex-col rounded-t-3xl border border-slate-700 bg-slate-900 pb-[env(safe-area-inset-bottom)] shadow-2xl lg:static lg:mb-3 lg:h-auto lg:w-80 lg:rounded-3xl lg:pb-0">
+                <div class="flex items-center justify-between px-4 py-2">
+                    <h2 class="font-bold">گفتگو</h2>
+                    <button id="chatClose" type="button" aria-label="بستن گفتگو" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 size-12 px-0 hover:bg-slate-800"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="flex min-h-0 flex-1 flex-col px-3">
+                    <p id="chatEmpty" class="pt-6 text-center text-sm text-slate-400">هنوز پیامی نیست</p>
+                    <ul id="messages" aria-live="polite" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"></ul>
+                </div>
+                <form id="chatForm" class="flex gap-2 p-3">
+                    <input id="chatInput" aria-label="متن پیام" placeholder="پیام…" maxlength="1000" autocomplete="off" enterkeyhint="send" class="min-h-12 min-w-0 rounded-2xl border border-slate-700 bg-slate-950 px-4 text-base placeholder:text-slate-400 focus:border-indigo-400 focus:outline-2 focus:outline-indigo-400 flex-1">
+                    <button type="submit" aria-label="ارسال" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-indigo-600 hover:bg-indigo-500 size-12 px-0"><svg class="size-5 -scale-x-100 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden="true"><use href="#i-send"/></svg></button>
+                </form>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="incoming" aria-labelledby="incomingTitle" class="m-auto mb-4 w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-slate-700 bg-slate-900 p-6 text-center text-slate-100 backdrop:bg-black/70 sm:mb-auto">
+        <h2 id="incomingTitle" class="text-lg font-bold">تماس ورودی</h2>
+        <p id="callerId" dir="ltr" class="my-4 font-mono text-3xl font-bold"></p>
+        <div class="grid grid-cols-2 gap-3">
+            <button id="acceptBtn" type="button" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-emerald-700 hover:bg-emerald-600">پاسخ</button>
+            <button id="rejectBtn" type="button" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-rose-700 hover:bg-rose-600">رد</button>
+        </div>
+    </dialog>
+
+    <dialog id="shareAsk" aria-labelledby="shareTitle" class="m-auto mb-4 w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-slate-700 bg-slate-900 p-6 text-center text-slate-100 backdrop:bg-black/70 sm:mb-auto">
+        <h2 id="shareTitle" class="mb-4 text-lg font-bold">طرف مقابل می‌خواهد صفحه شما را ببیند</h2>
+        <div class="grid grid-cols-2 gap-3">
+            <button id="shareYes" type="button" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-indigo-600 hover:bg-indigo-500">اشتراک صفحه</button>
+            <button id="shareNo" type="button" class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 bg-slate-800 hover:bg-slate-700">الان نه</button>
+        </div>
+    </dialog>
+
+    <div id="toast" role="alert" hidden class="pointer-events-none fixed inset-x-4 top-32 z-20 mx-auto w-fit max-w-sm rounded-2xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-sm shadow-xl"></div>
+</body>
+</html>

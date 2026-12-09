@@ -1,13 +1,22 @@
 {
   "name": "p2p-screenshare",
-  "version": "1.0.0",
-  "description": "P2P Screen Sharing with HTTPS",
+  "version": "2.0.0",
+  "description": "LAN P2P voice call and screen sharing",
   "main": "server.js",
+  "private": true,
   "scripts": {
+    "build:css": "tailwindcss -i src/input.css -o public/app.css --minify",
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
-    "peer": "^1.0.0"
-  }
+    "compression": "^1.8.1",
+    "express": "^4.21.2",
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "engines": { "node": ">=20.12" }
 }

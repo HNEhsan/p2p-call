@@ -1,22 +1,21 @@
-FROM node:18-alpine
-
+FROM node:24-alpine AS build
 WORKDIR /app
-
-# کپی فایل‌ها
 COPY package*.json ./
-COPY index.html ./
-COPY server.js ./
+RUN npm ci
+COPY src ./src
+COPY public ./public
+RUN npm run build:css
 
-# نصب dependencies
-RUN npm install express peer
-
-# ایجاد SSL certificate
-RUN apk add --no-cache openssl && \
-    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-    -keyout /app/key.pem \
-    -out /app/cert.pem \
-    -subj "/C=US/ST=State/L=City/O=Organization/CN=localhost"
-
-EXPOSE 3000 9000
-
+FROM node:24-alpine
+RUN apk add --no-cache openssl
+WORKDIR /app
+ENV NODE_ENV=production CERT_DIR=/app/certs
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY server.js docker-entrypoint.sh ./
+COPY --from=build /app/public ./public
+RUN mkdir certs && chown node:node certs
+USER node
+EXPOSE 3000
+ENTRYPOINT ["sh", "docker-entrypoint.sh"]
 CMD ["node", "server.js"]

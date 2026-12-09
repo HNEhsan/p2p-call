@@ -2,8 +2,13 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000" # برای برنامه اصلی
-      - "8099:8099" # برای PeerJS (به جای 9000)
-    restart: always
+      - "${PORT:-3000}:${PORT:-3000}"
     environment:
-      - PEERJS_PORT=8099
+      - PORT=${PORT:-3000}
+      - LAN_IP=${LAN_IP:-}
+    volumes:
+      - certs:/app/certs
+    restart: unless-stopped
+
+volumes:
+  certs:
